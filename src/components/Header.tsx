@@ -1,17 +1,43 @@
 import {NavLink, useLocation} from 'react-router-dom'
-import {useEffect, useMemo} from 'react'
+import {useEffect, useMemo, useState, type ChangeEvent, type FormEvent} from 'react'
 import { useAppStore } from '../stores/useAppStore'
 
 export default function Header() {
+  const [searchFilters, setSearchFilters] = useState({
+      ingredient: '',
+      category: ''
+
+  })
   const {pathname} = useLocation()
   const isHome = useMemo(() => pathname === '/' , [pathname])
 
   const fetchCategories = useAppStore((state) => state.fetchCategories)
   const categories = useAppStore((state) => state.categories)
+  const searchRecipes = useAppStore((state) => state.searchRecipes)
 
   useEffect(() => {
     fetchCategories()
   }, [])
+
+  const handleChange = (e : ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLSelectElement>) => {
+    setSearchFilters({
+      ...searchFilters,
+      [e.target.name] : e.target.value
+    })
+  }
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    //TODO :validar
+    if(Object.values(searchFilters).includes('')){
+      console.log('tienes que llenar todos los campos')
+      return
+    }
+    //consultar las recetas
+    searchRecipes(searchFilters)
+
+
+  }
   
 
   return (
@@ -42,7 +68,9 @@ export default function Header() {
 
             { isHome && (
               <form
-                className='md:w-1/2 2xl:w-1/3 bg-orange-400 my-32 p-10 rounded-lg shadow space-y-6 '>
+                className='md:w-1/2 2xl:w-1/3 bg-orange-400 my-32 p-10 rounded-lg shadow space-y-6 '
+                onSubmit={handleSubmit}
+                >
                 <div className='space-y-4'>
                   <label 
                     className='block text-white uppercase font-extrabold text-lg'
@@ -54,22 +82,27 @@ export default function Header() {
                     name='ingredient'
                     className='p-3 w-full rounded-lg focus:outline-none bg-white'
                     placeholder='Nombre o Ingredientes Ej.: Vodka, Tequila, etc..'
+                    onChange={handleChange}
+                    value={searchFilters.ingredient}
                   />
                 </div>
                 <div className='space-y-4'>
                   <label 
                     className='block text-white uppercase font-extrabold text-lg'
-                    htmlFor="ingredient"
+                    htmlFor="category"
                   >Categoria</label>
                   <select 
-                    id='ingredient'
-                    name='ingredient'
+                    id='category'
+                    name='category'
                     className='p-3 w-full rounded-lg focus:outline-none bg-white'
+                    onChange={handleChange}
+                    value={searchFilters.category}
                   >
                     <option value="">--Seleccione--</option>
                     {categories.drinks.map(category => (
                       <option 
                         value={category.strCategory}
+                        key={category.strCategory}
                         id={category.strCategory}
                         >{category.strCategory}</option>
                     ))}
@@ -79,7 +112,7 @@ export default function Header() {
                   type='submit'
                   value='Buscar Recetas'
                   className='cursor-pointer bg-orange-800 hover:bg-orange-900 font-extrabold p-2
-                   text-white w-full rounded-lg uppercase'
+                            text-white w-full rounded-lg uppercase'
                 />
               </form>
             )}
