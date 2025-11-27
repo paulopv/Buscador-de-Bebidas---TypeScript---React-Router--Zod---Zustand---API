@@ -10,10 +10,11 @@ export default function Header() {
   })
   const {pathname} = useLocation()
   const isHome = useMemo(() => pathname === '/' , [pathname])
-
   const fetchCategories = useAppStore((state) => state.fetchCategories)
   const categories = useAppStore((state) => state.categories)
   const searchRecipes = useAppStore((state) => state.searchRecipes)
+    const showNotification = useAppStore((state) => state.showNotification)
+
 
   useEffect(() => {
     fetchCategories()
@@ -28,9 +29,12 @@ export default function Header() {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    //TODO :validar
+    
     if(Object.values(searchFilters).includes('')){
-      console.log('tienes que llenar todos los campos')
+      showNotification({
+        text: 'Todos los Campos son obligatorios',
+        error: true
+      })
       return
     }
     //consultar las recetas
